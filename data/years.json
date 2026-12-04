@@ -1,0 +1,62 @@
+[
+ {
+  "year": 2021,
+  "voters": 111,
+  "stated_voters": "111 voters",
+  "films": 363,
+  "listed_films": 363,
+  "votes": 1101,
+  "top50_matched": 50,
+  "xcheck_mismatches": 1
+ },
+ {
+  "year": 2022,
+  "voters": 94,
+  "stated_voters": "93 voters",
+  "films": 336,
+  "listed_films": 326,
+  "votes": 935,
+  "top50_matched": 50,
+  "xcheck_mismatches": 10
+ },
+ {
+  "year": 2023,
+  "voters": 106,
+  "stated_voters": "106 voters",
+  "films": 361,
+  "listed_films": 362,
+  "votes": 1037,
+  "top50_matched": 50,
+  "xcheck_mismatches": 0
+ },
+ {
+  "year": 2024,
+  "voters": 118,
+  "stated_voters": "118 voters",
+  "films": 394,
+  "listed_films": 394,
+  "votes": 1152,
+  "top50_matched": 50,
+  "xcheck_mismatches": 0
+ },
+ {
+  "year": 2025,
+  "voters": 121,
+  "stated_voters": "121 voters",
+  "films": 430,
+  "listed_films": 432,
+  "votes": 1168,
+  "top50_matched": 50,
+  "xcheck_mismatches": 0
+ },
+ {
+  "year": 2026,
+  "voters": 132,
+  "stated_voters": "132 voters",
+  "films": 411,
+  "listed_films": 411,
+  "votes": 1297,
+  "top50_matched": 50,
+  "xcheck_mismatches": 0
+ }
+]

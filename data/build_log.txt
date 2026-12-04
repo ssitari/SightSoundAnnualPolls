@@ -1,0 +1,106 @@
+2021 BRLIST   Kim Newman: ballot is a <br>-separated paragraph (10 lines)
+2021 PAIRED   Michael Atkinson: 'Quo Vadis, Aida?' → 'Quo Vadisida?' (similarity 0.92)
+2021 BYVOTER  Robin Baker: 'Limbo' → Limbo (Ben Sharrock)
+2021 BYVOTER  James Bell: 'Limbo' → Limbo (Ben Sharrock)
+2021 BYVOTER  Anton Bitel: 'Limbo' → Limbo (Ben Sharrock)
+2021 PAIRED   Anton Bitel: 'Flashback (aka The Education of Frederick Fitzell)' → 'Flashback aka Education of Frederick Fitzell' (similarity 0.34, only candidate)
+2021 PAIRED   Anna Bogutskaya: 'The Worst' → 'The Worst Person in the World' (similarity 0.38, only candidate)
+2021 SHORT    Rick Burin: 5 films
+2021 PAIRED   Nick Chen: 'ergman Island' → 'Bergman Island' (similarity 0.96)
+2021 PAIRED   Nick Chen: 'Quo Vadis, Aida?' → 'Quo Vadisida?' (similarity 0.92)
+2021 PAIRED   Philip Concannon: 'The Works and Days (of Tayoko Shiojiri in the Shiotani Basin)' → 'The Works and Days of Tayoko Shiojiri in the Shiotani Basin' (similarity 0.43, only candidate)
+2021 BYVOTER  Jamie Dunn: 'Limbo' → Limbo (Ben Sharrock)
+2021 PAIRED   Ryan Gilbey: 'Quo Vadis, Aida?' → 'Quo Vadisida?' (similarity 0.92)
+2021 BYVOTER  Rebecca Harrison: 'Limbo' → Limbo (Ben Sharrock)
+2021 SHORT    Molly Haskell: 7 films
+2021 PAIRED   Tim Hayes: 'Quo Vadis, Aida?' → 'Quo Vadisida?' (similarity 0.92)
+2021 ADDED    Łukasz Mańkowski: 'A Balance' names them in 'Voted for by' but is missing from their 9-film ballot; added
+2021 SHORT    Jonathan Rosenbaum: 9 films
+2021 PAIRED   Andrew Simpson: 'The Works and Days' → 'The Works and Days of Tayoko Shiojiri in the Shiotani Basin' (similarity 0.43, only candidate)
+2021 BYVOTER  Josh Slater-Williams: 'Limbo (Soi Cheang)' → Limbo (Soi Cheang)
+2021 PAIRED   Anna Smith: 'Quo Vadis, Aida?' → 'Quo Vadisida?' (similarity 0.92)
+2021 PAIRED   Charlotte Whitehouse: 'Quo Vadis, Aida?' → 'Quo Vadisida?' (similarity 0.92)
+2021 XCHECK   I Care A Lot: only on ballots ['catherine wheatley', 'tim hayes'], only in 'Voted for by' ['catherine wheatley tim hayes']
+2021 RETITLE  'Quo Vadisida?' is #50 'Quo Vadis, Aida?' in the top 50; using the top-50 title (similarity 0.92)
+2021 RANKVOTE #45 Limbo (5 votes) vs #46 Friends and Strangers (6 votes)
+2021 DONE     {"year": 2021, "voters": 111, "stated_voters": "111 voters", "films": 363, "listed_films": 363, "votes": 1101, "top50_matched": 50, "xcheck_mismatches": 1}
+2022 ALIAS    'This House' merged into 'Cette Maison' (English title; both entries credit Miryam Charles; Matt Turner's ballot says Cette Maison)
+2022 ALIAS    'A vendredi, Robinson' merged into 'See You Friday, Robinson' (original title; both entries credit Mitra Farahani; Jonathan Rosenbaum's ballot says See You Friday, Robinson)
+2022 SHORT    Nick Bradshaw: 9 films
+2022 NEWFILM  The Ferroni Brigade: 'Champagne for the Eyes — Poison for the Rest' () not in the film list; kept as its own film
+2022 NEWFILM  The Ferroni Brigade: 'Incredible But True' () not in the film list; kept as its own film
+2022 NEWFILM  The Ferroni Brigade: 'Someday, Always… Forever' () not in the film list; kept as its own film
+2022 NEWFILM  The Ferroni Brigade: 'Snipers' () not in the film list; kept as its own film
+2022 NEWFILM  The Ferroni Brigade: 'Kafka for Kids' () not in the film list; kept as its own film
+2022 NEWFILM  The Ferroni Brigade: 'Last Mission' () not in the film list; kept as its own film
+2022 NEWFILM  The Ferroni Brigade: 'Revolution of the Eyes' () not in the film list; kept as its own film
+2022 NEWFILM  The Ferroni Brigade: 'Detective v Sleuths' () not in the film list; kept as its own film
+2022 NEWFILM  The Ferroni Brigade: 'Fairytale' () not in the film list; kept as its own film
+2022 NEWFILM  The Ferroni Brigade: 'Sù háizhēn' () not in the film list; kept as its own film
+2022 SHORT    Noel Hess: 6 films
+2022 XCHECK   Champagne for the Eyes — Poison for the Rest: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 XCHECK   Incredible But True: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 XCHECK   Someday, Always… Forever: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 XCHECK   Snipers: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 XCHECK   Kafka for Kids: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 XCHECK   Last Mission: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 XCHECK   Revolution of the Eyes: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 XCHECK   Detective v Sleuths: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 XCHECK   Fairytale: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 XCHECK   Sù háizhēn: only on ballots ['the ferroni brigade'], only in 'Voted for by' []
+2022 DONE     {"year": 2022, "voters": 94, "stated_voters": "93 voters", "films": 336, "listed_films": 326, "votes": 935, "top50_matched": 50, "xcheck_mismatches": 10}
+2023 EMPTY    Tara Judah: blank ballot line '(, )' skipped
+2023 DUPFILM  Joyland (Saim Sadiq) listed twice; voter lists merged
+2023 CREDIT   Geoff Andrew: 'Black Box' credit 'Aslı Özge, Germany, Belgium' vs list 'Asli Özge'
+2023 PAIRED   Annabel Bai Jackson: 'The Dam – Ali Cherri' → 'The Dam' (similarity 0.35, only candidate)
+2023 SHORT    Annabel Bai Jackson: 9 films
+2023 SHORT    Travis Jeppesen: 5 films
+2023 SHORT    Tara Judah: 9 films
+2023 CREDIT   Adrian Martin: 'Estertor' credit 'Sofía Jallinsky, Basovih Marinaro, Argentina' vs list 'Sofía Jallinsky & Basovih Marinaro'
+2023 PAIRED   Christina Newland: 'The Bikeriders' → 'The Bike Riders' (similarity 0.95)
+2023 SHORT    Rastko Novaković: 1 films
+2023 CREDIT   Rachel Pronger: 'Lonely Oaks (Vergiss Meyn Nicht)' credit 'Fabiana Fragale, Killian Kuhlendahl, Jens Mühlhoff, Germany' vs list 'Fabiana Fragale, Killian Kuhlendahl, Jens Muehlhoff'
+2023 CREDIT   Chloë Roddick: 'Lonely Oaks (Vergiss Meyn Nicht)' credit 'Fabiana Fragale, Killian Kuhlendahl, Jens Mühlhoff, Germany' vs list 'Fabiana Fragale, Killian Kuhlendahl, Jens Muehlhoff'
+2023 PAIRED   Christopher Small: 'Notes from Eremocene' → 'Notes on the Eremocene' (similarity 0.89)
+2023 SHORT    Peter Tonguette: 6 films
+2023 CREDIT   Ginette Vincendeau: 'Four Daughters (Les filles d’Olfa)' credit 'Kaouther Ben Ania, France, Saudi Arabia, Germany, Tunisia, Cyprus' vs list 'Kaouther Ben Hania'
+2023 PAIRED   Ginette Vincendeau: 'The Sitting Duck (La Syndicaliste)' → 'La Syndicaliste' (similarity 0.25, only candidate)
+2023 SHORT    William Webb: 7 films
+2023 DONE     {"year": 2023, "voters": 106, "stated_voters": "106 voters", "films": 361, "listed_films": 362, "votes": 1037, "top50_matched": 50, "xcheck_mismatches": 0}
+2024 SPLIT    Kaleem Aftab: 'Zero (Jean Luc Herbulot, US, Eephus (Carson Lund, US)' read as two films
+2024 CREDIT   Omar Ahmed: 'The Adamant Girl' credit 'Kottukkaali' vs list 'P.S. Vinothraj, India'
+2024 CREDIT   Omar Ahmed: 'Laapataa Ladies' credit 'Lost Ladies' vs list 'Kiran Rao, India'
+2024 SHORT    Matthew Barrington: 1 films
+2024 CREDIT   Lillian Crawford: 'The Stimming Pool' credit 'The Neurocultures Collective – Sam Chown Ahern, Georgia Bradburn, Benjamin Brown, Robin Elliott-Knowles, Lucy Walker – and Steven Eastwood, UK' vs list 'The Neurocultures Collective (Sam Chown Ahern, Georgia Bradburn, Benjamin Brown, Robin Elliott-Knowles, Lucy Walker), Steven Eastwood, UK'
+2024 SHORT    Noel Hess: 5 films
+2024 SHORT    Travis Jeppesen: 8 films
+2024 SHORT    Rastko Novaković: 2 films
+2024 PAIRED   Chris Shields: 'The Echo' → 'The Echo (El Eco' (similarity 0.53)
+2024 SHORT    Amy Taubin: 11 films
+2024 SHORT    William Webb: 5 films
+2024 DONE     {"year": 2024, "voters": 118, "stated_voters": "118 voters", "films": 394, "listed_films": 394, "votes": 1152, "top50_matched": 50, "xcheck_mismatches": 0}
+2025 DUPFILM  Below the Clouds (Gianfranco Rosi, Italy) listed twice; voter lists merged
+2025 DUPFILM  Materialists (Celine Song, USA, UK, Finland) listed twice; voter lists merged
+2025 SHORT    Oris Aigbokhaevbolo: 5 films
+2025 SHORT    Henry Barnes: 5 films
+2025 SHORT    Saskia Baron: 8 films
+2025 SHORT    Matthew Barrington: 1 films
+2025 CREDIT   Maria Delgado: 'Good Valley Stories' credit 'Historias del buen valle' vs list 'José Luis Guerin, France, Spain'
+2025 SHORT    Patrick Fahy: 7 films
+2025 SHORT    Noel Hess: 6 films
+2025 CREDIT   Phil Hoad: 'Ne Zha 2' credit 'Jiaozi, aka Yang Yu, China' vs list 'Jiaozi (aka Yang Yu), China'
+2025 SHORT    Ehsan Khoshbakht: 8 films
+2025 CREDIT   Brogan Morris: 'Harvest' credit 'Athina Rachel Tsangari, UK, Germany, USA, France, Greece' vs list 'Athina Rachel Tsvangari, UK, Germany, USA, France, Greece'
+2025 SHORT    Rastko Novaković: 9 films
+2025 SHORT    Caitlin Quinlan: 5 films
+2025 CREDIT   Alex Ramon: 'The Devil Smokes' credit 'and Saves the Burnt Matches in the Same Box' vs list 'Ernesto Martinez Bucio, Mexico'
+2025 SHORT    Will Sloan: 9 films
+2025 SHORT    William Webb: 5 films
+2025 DONE     {"year": 2025, "voters": 121, "stated_voters": "121 voters", "films": 430, "listed_films": 432, "votes": 1168, "top50_matched": 50, "xcheck_mismatches": 0}
+2026 CREDIT   Jan Asante: 'Lady' credit 'Olive Nwosu, USA' vs list 'Olive Nwosu, UK, Nigeria'
+2026 SHORT    Abiba Coulibaly: 7 films
+2026 SHORT    Nicole Flattery: 9 films
+2026 SHORT    Michael Leader: 5 films
+2026 SHORT    Ross Lipman: 1 films
+2026 SHORT    Caitlin Quinlan: 5 films
+2026 DONE     {"year": 2026, "voters": 132, "stated_voters": "132 voters", "films": 411, "listed_films": 411, "votes": 1297, "top50_matched": 50, "xcheck_mismatches": 0}

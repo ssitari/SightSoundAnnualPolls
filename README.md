@@ -1,6 +1,6 @@
 # Sight and Sound Annual Polls — Network Visualization
 
-Every December, *Sight and Sound* asks a hundred-odd critics, programmers and writers for their ten best films of the year, publishes a top 50, and then publishes every individual ballot. This project turns each year's ballots, from 2021 onward, into a force-directed network linking critics to the films they chose. It is a companion to an all-time version built from the 2022 Greatest Films of All Time poll (SightSoundNetwork).
+Every December, *Sight and Sound* asks a hundred-odd critics, programmers and writers for their ten best films of the year, publishes a top 50, and then publishes every individual ballot. This project turns each year's ballots, from 2021 onward, into a force-directed network linking critics to the films they chose. It is a companion to an all-time version built from the 2022 Greatest Films of All Time poll ([SightSoundNetwork](https://github.com/ssitari/SightSoundNetwork)).
 
 Built with [D3.js](https://d3js.org). No build step for the page: plain HTML, CSS and JavaScript.
 

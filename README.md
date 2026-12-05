@@ -26,6 +26,14 @@ Built with [D3.js](https://d3js.org). No build step for the page: plain HTML, CS
 | Click the background or ✕ | Clear the selection |
 | Scroll / drag | Zoom / pan (film titles appear as you zoom in) |
 
+### Keyboard and screen readers
+
+The chart is a single Tab stop. Arrow keys step through the films on show, most votes first (Page Up / Page Down by ten, Home / End to the ends), with a focus ring and tooltip on the current film; each step is announced to screen readers ("Killers of the Flower Moon, Martin Scorsese. Number 1 in the top 50, 41 votes"). Enter opens the film's card and moves focus to it. The names and years in a card are buttons, so critics, their ballots and other years are reached from there. Escape clears the selection and returns to the chart; + / − / 0 zoom.
+
+The individual circles are hidden from assistive technology. The films on show are also listed in a visually hidden table (top-50 rank, title, credit, votes) that follows the chart.
+
+On phones the controls start collapsed (the legend is collapsible too) and tuck away again when a card opens.
+
 ---
 
 ## Data

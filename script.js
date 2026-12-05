@@ -16,9 +16,21 @@ const extraNodeLayer = root.append("g").attr("class", "extra-nodes");
 const labelLayer = root.append("g").attr("class", "labels");
 const extraLabelLayer = root.append("g").attr("class", "labels extra-labels");
 
-const tooltip = d3.select("body").append("div").attr("class", "tt").style("opacity", 0);
+const tooltip = d3.select("body").append("div").attr("class", "tt").attr("aria-hidden", "true").style("opacity", 0);
 const statusEl = document.getElementById("status");
 const card = document.getElementById("card");
+const announceEl = document.getElementById("announce");
+const narrow = window.matchMedia("(max-width: 640px)");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const dur = (ms) => (reduceMotion.matches ? 0 : ms);
+
+// The circles are drawn for sighted users; assistive technology gets the
+// keyboard walk-through (announced via #announce) and the hidden film table.
+root.attr("aria-hidden", "true");
+svg.attr("tabindex", 0)
+  .attr("role", "application")
+  .attr("aria-label", "Network chart of films and the critics who chose them")
+  .attr("aria-describedby", "chartHelp");
 
 let width = window.innerWidth;
 let height = window.innerHeight;
@@ -31,10 +43,12 @@ const zoom = d3.zoom()
     root.style("--k", event.transform.k);
     currentZoom = event.transform.k;
     updateLabels();
+    if (kbd.on) placeKbdTooltip();
   });
 svg.call(zoom).on("dblclick.zoom", null);
 
 const state = { year: null, show: "all", selected: null }; // show: "all" | "50"
+const kbd = { on: false, film: null }; // keyboard focus: index into films, shown while the chart has focus
 const polls = new Map();        // year -> { data, films, voters }
 const voterYears = new Map();   // folded name -> [{year, i}]
 const filmYears = new Map();    // title|director key -> [{year, i}]
@@ -87,7 +101,11 @@ function setYear(year, then) {
   poll = polls.get(year);
   films = poll.films;
   voters = poll.voters;
-  document.querySelectorAll("#yearSeg button").forEach((b) => b.classList.toggle("on", +b.dataset.v === year));
+  kbd.film = null;
+  document.querySelectorAll("#yearSeg button").forEach((b) => {
+    b.classList.toggle("on", +b.dataset.v === year);
+    b.setAttribute("aria-pressed", +b.dataset.v === year);
+  });
   document.getElementById("creditTop").href = poll.data.results || poll.data.source;
   document.getElementById("creditTop").textContent = `The 50 best films of ${year}`;
   document.getElementById("creditVotes").href = poll.data.source;
@@ -147,7 +165,9 @@ function build() {
   savePositions(nodes);
 
   const nodeById = new Map(nodes.map((n) => [n.id, n]));
-  graph = { nodes, links, nodeById, shownSet, simulation, rScale };
+  // Keyboard order: most votes first (ties in published rank order).
+  const navFilms = nodes.filter((n) => n.kind === "film").sort((a, b) => a.f.order - b.f.order);
+  graph = { nodes, links, nodeById, shownSet, simulation, rScale, navFilms };
 
   linkLayer.selectAll("line").data(links).join("line");
   nodeLayer.selectAll("circle")
@@ -181,7 +201,21 @@ function build() {
   updateStats(shown, links);
   document.querySelectorAll("#legSelTitle, #legSelTitle ~ .legend-item")
     .forEach((el) => { el.style.display = state.show === "50" ? "" : "none"; });
+  updateFilmTable(navFilms);
   fitTo(nodes, 0.9, 1.6, 0);
+  if (kbd.on) setKbd(Math.max(0, navFilms.findIndex((n) => n.f.i === kbd.film)), false);
+}
+
+const rankText = (f) => (f.r ? `${f.tie ? "=" : ""}${f.r}` : "");
+
+// Text alternative to the chart for screen readers: the films on show.
+function updateFilmTable(navFilms) {
+  document.getElementById("filmTableCaption").textContent =
+    `Films shown in the chart, ${state.year}: ` +
+    (state.show === "50" ? "the published top 50" : `all ${navFilms.length} films that received a vote`) +
+    ", most votes first";
+  document.getElementById("filmTableBody").innerHTML = navFilms.map(({ f }) =>
+    `<tr><td>${rankText(f) || "not in top 50"}</td><th scope="row">${esc(f.t)}</th><td>${esc(f.d)}</td><td>${f.v}</td></tr>`).join("");
 }
 
 function savePositions(nodes) {
@@ -217,12 +251,15 @@ function updateStats(shown, links) {
 }
 
 // ── Selection ────────────────────────────────────────────────────────────────
-function select(kind, i, zoomTo = true) {
+function select(kind, i, zoomTo = true, focusCard = false) {
   clearSelection();
   state.selected = { kind, i };
   root.classed("focus", true);
   if (kind === "voter") selectVoter(voters[i], zoomTo);
   else selectFilm(films[i], zoomTo);
+  // Keep the keyboard position in step with the selected film.
+  if (kind === "film" && graph.navFilms.some((n) => n.f.i === i)) kbd.film = i;
+  if (focusCard) card.querySelector("h2").focus();
 }
 
 function clearSelection() {
@@ -301,7 +338,8 @@ function selectFilm(f, zoomTo) {
   nodeLayer.selectAll("circle")
     .classed("hi", (d) => hiNodes.has(d.id)).classed("hi2", false)
     .classed("sel", (d) => d.id === fNode.id);
-  labelLayer.selectAll("text").classed("hi", (d) => hiNodes.has(d.id));
+  // The selected film gets its own larger label below; don't draw it twice.
+  labelLayer.selectAll("text").classed("hi", (d) => hiNodes.has(d.id) && d.id !== fNode.id);
   linkLayer.selectAll("line.hi").raise();
 
   drawExtras(
@@ -354,7 +392,7 @@ function yearsRow(label, hits, kind) {
   const cells = hits.sort((a, b) => a.year - b.year).map((h) => {
     if (h.year === state.year) return `<span><b>${h.year}</b></span>`;
     const extra = kind === "film" ? ` <span class="sub">(${plural(polls.get(h.year).films[h.i].v, "vote")})</span>` : "";
-    return `<span class="linkish" data-year="${h.year}" data-kind="${kind}" data-i="${h.i}">${h.year}</span>${extra}`;
+    return `<button class="linkish" data-year="${h.year}" data-kind="${kind}" data-i="${h.i}">${h.year}</button>${extra}`;
   }).join("");
   return `<div class="years-row">${label}: ${cells}</div>`;
 }
@@ -366,7 +404,7 @@ function showVoterCard(v) {
     const note = f.r ? `<span class="rank">#${f.tie ? "=" : ""}${f.r}</span>`
       : others ? `<span class="sub">also ${plural(others, "critic")}</span>`
       : `<span class="only">no one else</span>`;
-    return `<li class="linkish" data-film="${fi}">${esc(f.t)} <span class="sub">${esc(f.d)}</span> ${note}</li>`;
+    return `<li><button class="linkish" data-film="${fi}">${esc(f.t)} <span class="sub">${esc(f.d)}</span> ${note}</button></li>`;
   }).join("");
 
   const overlap = new Map();
@@ -376,11 +414,11 @@ function showVoterCard(v) {
   const best = [...overlap].filter(([, n]) => n >= 2)
     .sort((a, b) => b[1] - a[1] || voters[a[0]].n.localeCompare(voters[b[0]].n)).slice(0, 6);
   const bestItems = best.map(([ui, n]) =>
-    `<li class="linkish" data-voter="${ui}">${esc(voters[ui].n)} <span class="sub">${n} in common${voters[ui].co ? " · " + esc(voters[ui].co) : ""}</span></li>`).join("");
+    `<li><button class="linkish" data-voter="${ui}">${esc(voters[ui].n)} <span class="sub">${n} in common${voters[ui].co ? " · " + esc(voters[ui].co) : ""}</span></button></li>`).join("");
   const alone = v.f.filter((fi) => films[fi].v === 1).length;
 
   card.innerHTML =
-    `<div class="card-head"><h2>${esc(v.n)}</h2><button class="icon-btn" data-close title="Close">✕</button></div>` +
+    `<div class="card-head"><h2 tabindex="-1">${esc(v.n)}</h2><button class="icon-btn" data-close title="Close" aria-label="Close details">✕</button></div>` +
     `<div class="meta">${[v.j, v.co].filter(Boolean).map(esc).join(" · ")}` +
     `<br><a href="${ballotUrl(v)}" target="_blank" rel="noopener">${state.year} ballot on BFI ↗</a></div>` +
     yearsRow("Voted in", voterYears.get(fold(v.n)) || [], "voter") +
@@ -392,9 +430,9 @@ function showVoterCard(v) {
 function showFilmCard(f) {
   const vs = [...f.vs].sort((a, b) => voters[a].n.localeCompare(voters[b].n));
   const items = vs.map((ui) =>
-    `<li class="linkish" data-voter="${ui}">${esc(voters[ui].n)}${voters[ui].co ? ` <span class="sub">${esc(voters[ui].co)}</span>` : ""}</li>`).join("");
+    `<li><button class="linkish" data-voter="${ui}">${esc(voters[ui].n)}${voters[ui].co ? ` <span class="sub">${esc(voters[ui].co)}</span>` : ""}</button></li>`).join("");
   card.innerHTML =
-    `<div class="card-head"><h2>${esc(f.t)}</h2><button class="icon-btn" data-close title="Close">✕</button></div>` +
+    `<div class="card-head"><h2 tabindex="-1">${esc(f.t)}</h2><button class="icon-btn" data-close title="Close" aria-label="Close details">✕</button></div>` +
     `<div class="meta">${esc(f.d)}</div>` +
     `<ul><li>${f.r ? `<span class="rank">#${f.tie ? "=" : ""}${f.r}</span> in the ${state.year} top 50` : `Not in the ${state.year} top 50`} <span class="sub">${plural(f.v, "vote")}</span></li></ul>` +
     yearsRow("Also on ballots in", filmYears.get(filmKey(f)) || [], "film") +
@@ -405,19 +443,102 @@ function showFilmCard(f) {
 function openCard() {
   card.classList.add("open");
   card.scrollTop = 0;
+  // On a phone the controls and the card would overlap: tuck the controls away.
+  if (narrow.matches) setPanelCollapsed(true);
 }
 
 card.addEventListener("click", (e) => {
   const el = e.target.closest("[data-film], [data-voter], [data-close], [data-year]");
   if (!el) return;
-  if (el.hasAttribute("data-close")) { clearSelection(); return; }
+  // detail 0 = activated from the keyboard: move focus with the content.
+  const fromKeys = e.detail === 0;
+  if (el.hasAttribute("data-close")) { clearSelection(); if (fromKeys) svg.node().focus(); return; }
   if (el.dataset.year) {
     const { kind, i } = el.dataset;
-    setYear(+el.dataset.year, () => select(kind, +i));
+    setYear(+el.dataset.year, () => select(kind, +i, true, fromKeys));
     return;
   }
-  if (el.dataset.film !== undefined) select("film", +el.dataset.film);
-  else select("voter", +el.dataset.voter);
+  if (el.dataset.film !== undefined) select("film", +el.dataset.film, true, fromKeys);
+  else select("voter", +el.dataset.voter, true, fromKeys);
+});
+card.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { clearSelection(); svg.node().focus(); }
+});
+
+// ── Keyboard ─────────────────────────────────────────────────────────────────
+// The chart is one tab stop. Arrow keys step through the films on show, most
+// votes first; Enter opens the detail card (whose names are buttons, so
+// critics are reached from there); Escape clears; + / - / 0 zoom.
+function describeFilm(f, pos, total) {
+  return `${f.t}${f.d ? ", " + f.d : ""}. ` +
+    `${f.r ? `Number ${f.tie ? "equal " : ""}${f.r} in the top 50` : "Not in the top 50"}, ${plural(f.v, "vote")}. ` +
+    `Film ${pos + 1} of ${total}.`;
+}
+
+function setKbd(pos, announce = true) {
+  const list = graph.navFilms;
+  if (!list.length) return;
+  pos = Math.max(0, Math.min(list.length - 1, pos));
+  const n = list[pos];
+  kbd.on = true;
+  kbd.film = n.f.i;
+  nodeLayer.selectAll("circle").classed("kbd", (d) => d === n);
+  // Bring it into view if it is off screen.
+  const [sx, sy] = d3.zoomTransform(svg.node()).apply([n.x, n.y]);
+  const m = 60;
+  if (sx < m || sx > width - m || sy < m || sy > height - m) {
+    svg.transition().duration(dur(300)).call(zoom.translateTo, n.x, n.y);
+  }
+  placeKbdTooltip();
+  if (announce) announceEl.textContent = describeFilm(n.f, pos, list.length);
+}
+
+function placeKbdTooltip() {
+  const n = graph && graph.navFilms.find((x) => x.f.i === kbd.film);
+  if (!n) return;
+  const [sx, sy] = d3.zoomTransform(svg.node()).apply([n.x, n.y]);
+  showTooltip({ pageX: sx + n.r * currentZoom, pageY: sy }, n);
+}
+
+function clearKbd() {
+  kbd.on = false;
+  nodeLayer.selectAll("circle").classed("kbd", false);
+  hideTooltip();
+}
+
+svg.on("focus", () => {
+  // Only for keyboard focus; a mouse click on the chart shouldn't light a node.
+  if (!graph || !svg.node().matches(":focus-visible")) return;
+  const pos = graph.navFilms.findIndex((n) => n.f.i === kbd.film);
+  setKbd(pos < 0 ? 0 : pos);
+});
+svg.on("blur", clearKbd);
+svg.on("pointerdown.kbd", clearKbd); // the mouse takes over; arrow keys bring the ring back
+svg.on("keydown", (e) => {
+  if (!graph) return;
+  const list = graph.navFilms;
+  const cur = Math.max(0, list.findIndex((n) => n.f.i === kbd.film));
+  let pos = null;
+  switch (e.key) {
+    case "ArrowDown": case "ArrowRight": pos = kbd.on ? cur + 1 : cur; break;
+    case "ArrowUp": case "ArrowLeft": pos = kbd.on ? cur - 1 : cur; break;
+    case "PageDown": pos = cur + 10; break;
+    case "PageUp": pos = cur - 10; break;
+    case "Home": pos = 0; break;
+    case "End": pos = list.length - 1; break;
+    case "Enter": case " ":
+      if (kbd.on) { e.preventDefault(); select("film", kbd.film, true, true); }
+      return;
+    case "Escape":
+      if (state.selected) { clearSelection(); announceEl.textContent = "Selection cleared."; }
+      return;
+    case "+": case "=": svg.transition().duration(dur(250)).call(zoom.scaleBy, 1.5); break;
+    case "-": case "_": svg.transition().duration(dur(250)).call(zoom.scaleBy, 1 / 1.5); break;
+    case "0": fitTo(graph.nodes, 0.9, 1.6, 400); break;
+    default: return;
+  }
+  e.preventDefault();
+  if (pos !== null) setKbd(pos);
 });
 
 // ── Tooltip ──────────────────────────────────────────────────────────────────
@@ -457,10 +578,21 @@ function fitTo(nodes, fill, maxK, duration) {
   if (!nodes.length) return;
   const x0 = d3.min(nodes, (n) => n.x - n.r), x1 = d3.max(nodes, (n) => n.x + n.r);
   const y0 = d3.min(nodes, (n) => n.y - n.r), y1 = d3.max(nodes, (n) => n.y + n.r);
-  const w = card.classList.contains("open") && width > 640 ? width - card.offsetWidth - 36 : width;
-  const k = Math.min(maxK, fill * Math.min(w / Math.max(x1 - x0, 1), height / Math.max(y1 - y0, 1)));
-  const t = d3.zoomIdentity.translate(w / 2, height / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
-  (duration ? svg.transition().duration(duration) : svg).call(zoom.transform, t);
+  // Fit to the part of the screen the panels leave free: on wide screens the
+  // open card covers the right side; on phones the panel header sits on top
+  // and the open card covers the bottom half.
+  const open = card.classList.contains("open");
+  let top = 0, bottom = height;
+  if (narrow.matches) {
+    top = document.getElementById("panel").getBoundingClientRect().bottom + 8;
+    if (open) bottom = card.getBoundingClientRect().top - 8;
+    if (bottom - top < 120) { top = 0; bottom = height; } // panel expanded: don't squeeze
+  }
+  const w = open && !narrow.matches ? width - card.offsetWidth - 36 : width;
+  const h = bottom - top;
+  const k = Math.min(maxK, fill * Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1)));
+  const t = d3.zoomIdentity.translate(w / 2, top + h / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  (dur(duration) ? svg.transition().duration(dur(duration)) : svg).call(zoom.transform, t);
 }
 
 // ── Drag ─────────────────────────────────────────────────────────────────────
@@ -494,9 +626,18 @@ function buildSearch() {
   document.getElementById("search").placeholder = `Search ${state.year}: a critic or a film…`;
 }
 
+function setPanelCollapsed(collapsed) {
+  const toggle = document.getElementById("panelToggle");
+  document.getElementById("panel").classList.toggle("collapsed", collapsed);
+  toggle.textContent = collapsed ? "▸" : "▾";
+  toggle.setAttribute("aria-expanded", !collapsed);
+  toggle.setAttribute("aria-label", collapsed ? "Show controls" : "Hide controls");
+  toggle.title = collapsed ? "Expand" : "Collapse";
+}
+
 function buildYearButtons(years) {
   const seg = document.getElementById("yearSeg");
-  seg.innerHTML = years.map((y) => `<button data-v="${y}">${y}</button>`).join("");
+  seg.innerHTML = years.map((y) => `<button data-v="${y}" aria-pressed="false">${y}</button>`).join("");
   seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
     const year = +b.dataset.v;
     if (year === state.year) return;
@@ -518,22 +659,35 @@ function wireControls() {
     const hit = searchIndex.get(input.value);
     if (!hit) return;
     input.value = "";
-    select(hit.kind, hit.i);
+    select(hit.kind, hit.i, true, true);
   });
   document.querySelectorAll("#topSeg button").forEach((b) => b.addEventListener("click", () => {
     if (state.show === b.dataset.v) return;
     state.show = b.dataset.v;
-    document.querySelectorAll("#topSeg button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll("#topSeg button").forEach((x) => {
+      x.classList.toggle("on", x === b);
+      x.setAttribute("aria-pressed", x === b);
+    });
     render();
   }));
   document.getElementById("clearSel").addEventListener("click", clearSelection);
   document.getElementById("resetZoom").addEventListener("click", () => fitTo(graph.nodes, 0.9, 1.6, 500));
   svg.on("click", clearSelection);
 
-  document.getElementById("panelToggle").addEventListener("click", () => {
-    const panel = document.getElementById("panel");
-    panel.classList.toggle("collapsed");
-    document.getElementById("panelToggle").textContent = panel.classList.contains("collapsed") ? "▸" : "▾";
+  document.getElementById("panelToggle").addEventListener("click", () =>
+    setPanelCollapsed(!document.getElementById("panel").classList.contains("collapsed")));
+
+  // On phones the controls start tucked away (and the legend closed inside
+  // them) so the network gets the screen.
+  if (narrow.matches) {
+    setPanelCollapsed(true);
+    document.getElementById("legend").open = false;
+  }
+
+  // Editing the #year in the address bar switches year.
+  window.addEventListener("hashchange", () => {
+    const y = +location.hash.slice(1);
+    if (polls.has(y) && y !== state.year) setYear(y);
   });
 
   window.addEventListener("resize", () => {
